@@ -1,0 +1,70 @@
+Schonfeld Strategic Advisors – Global Operations Technology Take-Home Challenge 
+Senior Software Engineer
+—————————————————————————————————— 
+
+1  Context 
+    Build a minimal Java command-line program that
+        • reads two CSV files (executions.csv, broker_confirms.csv) passed as arguments 
+        • aggregates executions by broker | symbol | side | account 
+        • reconciles those aggregates against the broker-confirmation file built with the same key 
+        • writes an exceptions report as a CSV file
+        No REST API, database, or external services are required.
+—————————————————————————————————— 
+
+2  Input Files 
+    A.
+        executions.csv 
+        tradeId,broker,symbol,side,account,quantity,price,execTime
+
+    B.
+        broker_confirms.csv 
+        broker,symbol,side,account,quantity,price
+—————————————————————————————————— 
+
+3  Processing Logic 
+    Step 1 – Ingestion & De-duplication 
+        • Ignore exact duplicate rows in executions.csv.
+    Step 2 – Aggregation 
+        • Group by (broker, symbol, side, account) and compute 
+            – aggQty  = sum of the execution quantities in the group
+            – avgPrice = VWAP (truncated to 4 decimal places)
+
+    Step 3 – Reconciliation 
+        | Status            | Rule                                                                            |
+        |-------------------|---------------------------------------------------------------------------------|
+        | Matched           | quantity and price equal                                                        |
+        | QuantityMismatch  | found, but quantity differs                                                     |
+        | PriceMismatch     | found, quantity equal, price differs (4 dp)                                     |
+        | MissingConfirm    | no matching row in confirms file                                                |
+
+    Step 4 – Exceptions Report 
+        Write exceptions.csv (only non-Matched rows) with header: 
+        broker,symbol,side,account,status,exec_quantity,exec_price,conf_quantity,conf_price
+
+        leave conf_quantity and conf_price blank for MissingConfirm.
+—————————————————————————————————— 
+
+4  Build & Run Commands (must work exactly) 
+    # Compile (JDK 17+)
+    javac EODReconApp.java
+    # Run
+    java EODReconApp executions.csv broker_confirms.csv
+
+    Console output example (numbers unformatted, time in seconds):
+    Processed 1000000 executions -> 23418 aggregated rows
+    Matched: 23100 | QtyDiff: 200 | PriceDiff: 68 | Missing: 50
+    Elapsed time: 222 seconds
+    Exceptions written to exceptions.csv
+—————————————————————————————————— 
+
+5  Deliverables 
+    1. Source code (repo or ZIP) 
+    2. README (build/run, design choices, performance) 
+    3. Tests (JUnit/TestNG) 
+    4. Optional sample exceptions.csv
+—————————————————————————————————— 
+
+6  Logistics 
+    2-3 hours (take up to 1 week to complete).
+    We'll schedule a brief follow-up call after submission.
+    Questions welcome.

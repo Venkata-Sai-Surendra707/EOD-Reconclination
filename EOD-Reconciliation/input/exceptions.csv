@@ -1,0 +1,3 @@
+broker,symbol,side,account,status,exec_quantity,exec_price,conf_quantity,conf_price
+BKR1,AAPL,BUY,ACC1,PriceMismatch,300,150.4167,300,150.33
+BKR2,MSFT,SELL,ACC1,PriceMismatch,300,300.3333,300,300.5
